@@ -1,0 +1,126 @@
+terraform {
+  required_providers {
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 2.23"
+    }
+  }
+}
+
+# Mirrors `kubectl create secret generic user-mcp-env --from-file=.env=user-mcp.env`:
+# the whole file lands under a single ".env" key, matching the Deployment's
+# subPath mount at /app/.env.
+resource "kubernetes_secret" "user_mcp_env" {
+  metadata {
+    name = "user-mcp-env"
+  }
+
+  data = {
+    ".env" = file("${path.module}/user-mcp.env")
+  }
+
+  type = "Opaque"
+}
+
+resource "kubernetes_service_account" "user_mcp" {
+  metadata {
+    name = "user-mcp"
+  }
+}
+
+resource "kubernetes_deployment" "user_mcp" {
+  metadata {
+    name = "user-mcp"
+  }
+
+  spec {
+    replicas = 1
+
+    selector {
+      match_labels = {
+        app = "user-mcp"
+      }
+    }
+
+    template {
+      metadata {
+        labels = {
+          app = "user-mcp"
+        }
+
+        annotations = {
+          "consul.hashicorp.com/connect-inject"         = "true"
+          "consul.hashicorp.com/enable-metrics-merging" = "false"
+
+          # ---- consul-mcp-authz discovery ----
+          # Marks this workload as an MCP server — the destination side of
+          # rule entries. Tool surface is discovered LIVE by
+          # consul-mcp-authz via `tools/list` over the mesh, so no
+          # tools annotation is needed here.
+          "consul.hashicorp.com/service-meta-agent-tool-authz-role" = "mcp-server"
+        }
+      }
+
+      spec {
+        service_account_name = kubernetes_service_account.user_mcp.metadata[0].name
+        enable_service_links = false
+
+        container {
+          name              = "user-mcp"
+          image             = "panchalravi/agentguard-user-mcp:latest"
+          image_pull_policy = "Always"
+
+          port {
+            container_port = 8090
+          }
+
+          volume_mount {
+            name       = "user-mcp-env"
+            mount_path = "/app/.env"
+            sub_path   = ".env"
+            read_only  = true
+          }
+
+          resources {
+            limits = {
+              memory = "512Mi"
+              cpu    = "500m"
+            }
+            requests = {
+              memory = "128Mi"
+              cpu    = "128m"
+            }
+          }
+        }
+
+        volume {
+          name = "user-mcp-env"
+          secret {
+            secret_name = kubernetes_secret.user_mcp_env.metadata[0].name
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [kubernetes_secret.user_mcp_env, kubernetes_service_account.user_mcp]
+}
+
+resource "kubernetes_service" "user_mcp" {
+  metadata {
+    name = "user-mcp"
+  }
+
+  spec {
+    selector = {
+      app = "user-mcp"
+    }
+
+    port {
+      port        = 8090
+      target_port = 8090
+    }
+  }
+
+  depends_on = [kubernetes_deployment.user_mcp]
+}

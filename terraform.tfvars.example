@@ -1,0 +1,12 @@
+# Primary cluster configuration
+vault_version = "2.0.3-ent"
+cluster_version = "1.33"
+vault_namespace = "vault"
+consul_namespace = "consul"
+vault_license = "<VAULT_ENT_LICENSE>"
+consul_license = "<CONSUL_ENT_LICENSE>"
+public_key = "<PUBLIC_KEY_FOR_SSH>"
+# kube-resources-config
+verify_base_url = "https://guybarros.verify.ibm.com"
+identity_claims         = { org = "ibm", bu = "hr", department = "payroll", service_group = "employee-profile" }
+postgres_admin_password = "HashiCorp123!"

@@ -1,0 +1,104 @@
+---
+apiVersion: consul.hashicorp.com/v1alpha1
+kind: ServiceIntentions
+metadata:
+  name: token-exchange
+  namespace: default
+spec:
+  destination:
+    name: token-exchange
+    namespace: default
+  sources:
+    - name: ai-agent
+      action: allow
+      namespace: default
+---
+apiVersion: consul.hashicorp.com/v1alpha1
+kind: ServiceIntentions
+metadata:
+  name: ai-agent
+  namespace: default
+spec:
+  destination:
+    name: ai-agent
+    namespace: default
+  sources:
+    - name: web
+      action: allow
+      namespace: default
+---
+apiVersion: consul.hashicorp.com/v1alpha1
+kind: ServiceIntentions
+metadata:
+  name: wx-gov-api
+  namespace: default
+spec:
+  destination:
+    name: wx-gov-api
+    namespace: default
+  sources:
+    - name: ai-agent
+      action: allow
+      namespace: default
+---
+apiVersion: consul.hashicorp.com/v1alpha1
+kind: ServiceIntentions
+metadata:
+  name: opa-service
+  namespace: opa
+spec:
+  destination:
+    name: opa-service
+    namespace: opa
+  sources:
+    - name: ai-agent
+      action: allow
+      namespace: default
+    - name: opa-gov-api
+      action: allow
+      namespace: default
+---
+apiVersion: consul.hashicorp.com/v1alpha1
+kind: ServiceIntentions
+metadata:
+  name: opa-gov-api
+  namespace: default
+spec:
+  destination:
+    name: opa-gov-api
+    namespace: default
+  sources:
+    - name: ai-agent
+      action: allow
+      namespace: default
+---
+apiVersion: consul.hashicorp.com/v1alpha1
+kind: ServiceIntentions
+metadata:
+  name: user-mcp
+  namespace: default
+spec:
+  destination:
+    name: user-mcp
+    namespace: default
+  sources:
+  - action: allow
+    name: ai-agent
+    namespace: default
+  - action: allow
+    name: consul-mcp-authz
+    namespace: default
+---
+apiVersion: consul.hashicorp.com/v1alpha1
+kind: ServiceIntentions
+metadata:
+  name: web
+  namespace: default
+spec:
+  destination:
+    name: web
+    namespace: default
+  sources:
+    - name: web-api-gateway
+      action: allow
+      namespace: default
