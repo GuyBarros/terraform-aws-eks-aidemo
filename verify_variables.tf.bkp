@@ -1,0 +1,67 @@
+###############################################################################
+# IBM Verify provider variables
+###############################################################################
+
+variable "verify_tenant" {
+  description = "IBM Verify tenant hostname (e.g. guybarros.verify.ibm.com)"
+  type        = string
+  default     = "guybarros.verify.ibm.com"
+}
+
+#TF_VAR_verify_client_id
+variable "verify_client_id" {
+  description = "Client ID of the IBM Verify API client used to obtain bearer tokens"
+  type        = string
+  sensitive   = true
+}
+
+# TF_VAR_verify_client_secret
+variable "verify_client_secret" {
+  description = "Client secret of the IBM Verify API client used to obtain bearer tokens"
+  type        = string
+  sensitive   = true
+}
+
+# ---------------------------------------------------------------------------
+# web-2
+# ---------------------------------------------------------------------------
+variable "web2_description" {
+  description = "Description for the web-2 application"
+  type        = string
+  default     = "The template to access Connect type of application."
+}
+
+variable "web2_application_url" {
+  description = "Application URL for web-2 (shown on the launchpad)"
+  type        = string
+  default     = "https://localhost:3000"
+}
+
+variable "web2_redirect_uris" {
+  description = "Allowed redirect URIs for web-2"
+  type        = list(string)
+  default = [
+    "http://localhost:8080/api/auth/callback"
+  ]
+}
+
+variable "web2_token_audiences" {
+  description = "JWT access-token audiences for web-2. Include the web-2 client_id once Verify has created it and the token-exchange-2 client_id."
+  type        = list(string)
+  default     = []
+}
+
+# ---------------------------------------------------------------------------
+# token-exchange-2
+# ---------------------------------------------------------------------------
+variable "token_exchange2_description" {
+  description = "Description for the token-exchange-2 application"
+  type        = string
+  default     = "The token-exchange app is the IBM Verify client used by the identity broker (token-exchange/ service) to run the RFC 8693 on-behalf-of (OBO) exchange. The broker presents the caller's access token as the subject_token and a Vault-signed identity JWT as the actor_token, and receives back an IBM Verify access token minted on behalf of the caller for the downstream user-mcp audience."
+}
+
+variable "token_exchange2_jwt_identity_source" {
+  description = "Identity source ID for jwtBearerProperties in token-exchange-2 (copy from existing token-exchange app or your Verify tenant)"
+  type        = string
+  default     = "e763e85e-5740-4362-9b14-a752ff121a71"
+}

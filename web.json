@@ -1,0 +1,197 @@
+{
+  "_links": {
+    "self": {
+      "href": "/appaccess/v1.0/applications/8111473934451765476"
+    }
+  },
+  "name": "web",
+  "templateId": "998",
+  "applicationRefId": "",
+  "providers": {
+    "saml": {
+      "properties": {
+        "companyName": "Hashicorp"
+      },
+      "justInTimeProvisioning": "false"
+    },
+    "sso": {
+      "userOptions": "oidc"
+    },
+    "oidc": {
+      "applicationUrl": "https://localhost:3000",
+      "properties": {
+        "grantTypes": {
+          "authorizationCode": "true",
+          "implicit": "false",
+          "deviceFlow": "false",
+          "ropc": "false",
+          "jwtBearer": "false",
+          "policyAuth": "false",
+          "clientCredentials": "false",
+          "tokenExchange": "false",
+          "preAuthorizedCode": "false",
+          "ciba": "false"
+        },
+        "redirectUris": [
+          "http://guybarros-ncnd-mk-lb-4771ef09751732cc.elb.us-east-1.amazonaws.com:8080/api/auth/callback",
+          "http://localhost:8080/api/auth/callback",
+          "http://34.235.113.143:8080/api/auth/callback"
+        ],
+        "idTokenSigningAlg": "RS256",
+        "accessTokenExpiry": 3600,
+        "refreshTokenExpiry": 86400,
+        "doNotGenerateClientSecret": "false",
+        "generateRefreshToken": "false",
+        "clientId": "<<CLIENT_ID>>",
+        "clientSecret": "<<CLIENT_SECRET>>",
+        "sendAllKnownUserAttributes": "false",
+        "consentType": "dpcm",
+        "renewRefreshToken": "true",
+        "additionalConfig": {
+          "requestObjectMaxExpFromNbf": 1800,
+          "authorizeRspSigningAlg": "RS256",
+          "allowedClientAssertionVerificationKeys": [],
+          "requireConsentAttributeMapClaimNames": [],
+          "clientAuthMethod": "default",
+          "validateDPoPProofJti": false,
+          "subjectTokenTypes": [
+            "urn:ietf:params:oauth:token-type:access_token"
+          ],
+          "certificateBoundAccessTokens": false,
+          "logoutRedirectURIs": [
+            "http://localhost:8080"
+          ],
+          "requestObjectSigningAlg": "RS256",
+          "requestedTokenTypes": [
+            "urn:ietf:params:oauth:token-type:access_token"
+          ],
+          "actorTokenRequired": false,
+          "responseModes": [
+            "query",
+            "fragment",
+            "form_post",
+            "query.jwt",
+            "fragment.jwt",
+            "form_post.jwt"
+          ],
+          "requestObjectParametersOnly": false,
+          "responseTypes": [
+            "none",
+            "code"
+          ],
+          "logoutOption": "none",
+          "tctxMapping": "",
+          "exchangeForSSOSessionOption": "default",
+          "refreshAttributeMapClaimNames": [],
+          "refreshIntrospectMapClaimNames": [
+            "groups"
+          ],
+          "suppressDefaultClaims": false,
+          "useUserDefaultEntitlements": false,
+          "dpopBoundAccessTokens": false,
+          "oidcv3": true,
+          "requestObjectRequireExp": true,
+          "authorizeRspEncryptionEnc": "none",
+          "dpopProofSigningAlg": "RS256",
+          "authorizeRspEncryptionAlg": "none",
+          "requirePushAuthorize": false,
+          "actorTokenTypes": [
+            "urn:ietf:params:oauth:token-type:access_token"
+          ]
+        },
+        "idTokenEncryptAlg": "none",
+        "idTokenEncryptEnc": "none"
+      },
+      "restrictScopes": "true",
+      "scopes": [
+        {
+          "name": "Agent.Invoke"
+        }
+      ],
+      "entitlements": [],
+      "restrictEntitlements": true,
+      "grantProperties": {
+        "generateDeviceFlowQRCode": "false"
+      },
+      "token": {
+        "accessTokenType": "jwt",
+        "audiences": [
+          "2a01e75d-9618-4165-8d9e-69f7a4f3fa2e",
+          "d507668d-2988-4879-b116-793bcee9ef2b"
+        ],
+        "attributeMappings": [
+          {
+            "targetName": "groups",
+            "sourceId": "4",
+            "function": {
+              "name": "lowercase"
+            }
+          },
+          {
+            "targetName": "may_act",
+            "function": {
+              "custom": "{\n  \"org\": \"ibm\",\n  \"bu\": \"hr\",\n  \"department\": \"payroll\",\n  \"service_group\": \"employee-profile\"\n}"
+            }
+          }
+        ]
+      },
+      "consentAction": "always_prompt",
+      "requirePkceVerification": "true"
+    }
+  },
+  "applicationState": true,
+  "approvalRequired": false,
+  "description": "The template to access Connect type of application.",
+  "signonState": true,
+  "provisioningMode": "",
+  "identitySources": [],
+  "visibleOnLaunchpad": true,
+  "provisioning": {
+    "authentication": {},
+    "attributeMappings": [],
+    "reverseAttributeMappings": [],
+    "policies": {
+      "provPolicy": "disabled",
+      "deProvPolicy": "disabled",
+      "deProvAction": "delete",
+      "passwordSync": "disabled",
+      "adoptionPolicy": {
+        "matchingAttributes": [],
+        "remediationPolicy": {}
+      },
+      "gracePeriod": 30
+    },
+    "extension": {},
+    "provisioningState": "disabled",
+    "sendNotifications": false,
+    "generatePassword": false,
+    "generatePasswordOnRestore": false,
+    "generatedPasswordRecipients": []
+  },
+  "customization": {
+    "themeId": "default"
+  },
+  "apiAccessClients": [],
+  "adaptiveAuthentication": {},
+  "owners": [
+    {
+      "id": "645008ON52",
+      "name": "Guy Barros",
+      "email": "guy1@ibm.com",
+      "userName": "guy1@ibm.com@www.ibm.com",
+      "realm": "www.ibm.com",
+      "userType": "federated",
+      "familyName": "Barros",
+      "givenName": "Guy"
+    }
+  ],
+  "icon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+  "defaultIcon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+  "customIcon": "",
+  "xforce": {
+    "icon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+    "name": "OpenID Connect",
+    "description": "The template to access Connect type of application."
+  },
+  "type": "OpenID Connect"
+}

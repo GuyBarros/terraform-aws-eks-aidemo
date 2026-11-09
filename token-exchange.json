@@ -1,0 +1,157 @@
+{
+  "_links": {
+    "self": {
+      "href": "/appaccess/v1.0/applications/8116006649654180674"
+    }
+  },
+  "name": "token-exchange",
+  "templateId": "998",
+  "applicationRefId": "",
+  "providers": {
+    "saml": {
+      "properties": {
+        "companyName": "Hashicorp"
+      },
+      "justInTimeProvisioning": "false"
+    },
+    "sso": {
+      "userOptions": "oidc"
+    },
+    "oidc": {
+      "properties": {
+        "grantTypes": {
+          "authorizationCode": "false",
+          "implicit": "false",
+          "deviceFlow": "false",
+          "ropc": "false",
+          "jwtBearer": "true",
+          "policyAuth": "false",
+          "clientCredentials": "false",
+          "tokenExchange": "true",
+          "preAuthorizedCode": "false",
+          "ciba": "false"
+        },
+        "redirectUris": [],
+        "idTokenSigningAlg": "RS256",
+        "accessTokenExpiry": 3600,
+        "refreshTokenExpiry": 86400,
+        "doNotGenerateClientSecret": "false",
+        "generateRefreshToken": "false",
+        "clientId": "<<CLIENT_ID>>",
+        "clientSecret": "<<CLIENT_SECRET>>",
+        "sendAllKnownUserAttributes": "false",
+        "consentType": "dpcm",
+        "renewRefreshToken": "true",
+        "additionalConfig": {
+          "requestObjectMaxExpFromNbf": 1800,
+          "authorizeRspSigningAlg": "RS256",
+          "allowedClientAssertionVerificationKeys": [],
+          "requireConsentAttributeMapClaimNames": [],
+          "clientAuthMethod": "default",
+          "validateDPoPProofJti": false,
+          "subjectTokenTypes": [
+            "urn:ietf:params:oauth:token-type:access_token"
+          ],
+          "certificateBoundAccessTokens": false,
+          "requestObjectSigningAlg": "RS256",
+          "requestedTokenTypes": [
+            "urn:ietf:params:oauth:token-type:access_token"
+          ],
+          "actorTokenRequired": false,
+          "responseModes": [],
+          "requestObjectParametersOnly": false,
+          "responseTypes": [],
+          "logoutOption": "none",
+          "tctxMapping": "",
+          "exchangeForSSOSessionOption": "allow",
+          "refreshAttributeMapClaimNames": [],
+          "refreshIntrospectMapClaimNames": [],
+          "suppressDefaultClaims": false,
+          "useUserDefaultEntitlements": false,
+          "dpopBoundAccessTokens": false,
+          "oidcv3": true,
+          "requestObjectRequireExp": true,
+          "authorizeRspEncryptionEnc": "none",
+          "dpopProofSigningAlg": "RS256",
+          "authorizeRspEncryptionAlg": "none",
+          "requirePushAuthorize": false,
+          "actorTokenTypes": [
+            "urn:demo:token-type:vault-identity-jwt",
+            "urn:ietf:params:oauth:token-type:access_token"
+          ]
+        },
+        "idTokenEncryptAlg": "none",
+        "idTokenEncryptEnc": "none"
+      },
+      "scopes": [],
+      "entitlements": [],
+      "restrictEntitlements": true,
+      "grantProperties": {
+        "generateDeviceFlowQRCode": "false"
+      },
+      "token": {
+        "accessTokenType": "jwt",
+        "audiences": [
+          "user-mcp"
+        ],
+        "attributeMappings": [
+          {
+            "targetName": "actor",
+            "function": {
+              "custom": "{\n    \"agent_id\": requestContext.actor_token.agent_id,\n    \"entity_id\": requestContext.actor_token.entity_id\n}"
+            }
+          }
+        ]
+      },
+      "consentAction": "always_prompt",
+      "requirePkceVerification": "true",
+      "jwtBearerProperties": {
+        "userIdentifier": "uid",
+        "identitySource": "e763e85e-5740-4362-9b14-a752ff121a71"
+      }
+    }
+  },
+  "applicationState": true,
+  "approvalRequired": false,
+  "description": "The token-exchange app is the IBM Verify client used by the identity broker (token-exchange/ service) to run the RFC 8693 on-behalf-of (OBO) exchange. The broker presents the caller's access token as the subject_token and a Vault-signed identity JWT as the actor_token, and receives back an IBM Verify access token minted on behalf of the caller for the downstream user-mcp audience.",
+  "signonState": true,
+  "provisioningMode": "",
+  "identitySources": [],
+  "visibleOnLaunchpad": true,
+  "provisioning": {
+    "authentication": {},
+    "attributeMappings": [],
+    "reverseAttributeMappings": [],
+    "policies": {
+      "provPolicy": "disabled",
+      "deProvPolicy": "disabled",
+      "deProvAction": "delete",
+      "passwordSync": "disabled",
+      "adoptionPolicy": {
+        "matchingAttributes": [],
+        "remediationPolicy": {}
+      },
+      "gracePeriod": 30
+    },
+    "extension": {},
+    "provisioningState": "disabled",
+    "sendNotifications": false,
+    "generatePassword": false,
+    "generatePasswordOnRestore": false,
+    "generatedPasswordRecipients": []
+  },
+  "customization": {
+    "themeId": "default"
+  },
+  "apiAccessClients": [],
+  "adaptiveAuthentication": {},
+  "icon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+  "defaultIcon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+  "customIcon": "",
+  "xforce": {
+    "icon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+    "name": "OpenID Connect",
+    "description": "The template to access Connect type of application."
+  },
+  "type": "OpenID Connect"
+}

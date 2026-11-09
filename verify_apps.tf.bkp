@@ -1,0 +1,305 @@
+###############################################################################
+# IBM Verify — OIDC Applications
+# Creates "web-2" and "token-exchange-2" modelled on the existing "web" and
+# "token-exchange" applications in tenant guybarros.verify.ibm.com.
+#
+# Provider : devops-rob/terracurl v2.11.0
+# API ref  : https://guybarros.verify.ibm.com/v1.0/applications
+###############################################################################
+
+# ---------------------------------------------------------------------------
+# Obtain a bearer token via client_credentials before every plan/apply.
+# The token endpoint is called with the admin client credentials stored in
+# variables — never hardcoded.
+# ---------------------------------------------------------------------------
+resource "terracurl_request" "verify_token" {
+  name   = "verify-token"
+  url    = "https://${var.verify_tenant}/oauth2/token"
+  method = "POST"
+
+  headers = {
+    "Content-Type" = "application/x-www-form-urlencoded"
+  }
+
+  request_body = "grant_type=client_credentials&client_id=${var.verify_client_id}&client_secret=${var.verify_client_secret}&scope=openid"
+
+  response_codes = [200]
+
+  lifecycle {
+    ignore_changes = all
+  }
+}
+
+locals {
+  verify_access_token = jsondecode(terracurl_request.verify_token.response).access_token
+  verify_api_url      = "https://${var.verify_tenant}/v1.0/applications"
+  verify_auth_header  = "Bearer ${local.verify_access_token}"
+}
+
+###############################################################################
+# web-2
+# Clone of "web" (ID 8111473934451765476):
+#   - Authorization Code grant + PKCE
+#   - RS256 id_token, JWT access token
+#   - Scope: Agent.Invoke
+#   - Token audience: web-2 client_id (issued by Verify) + token-exchange-2 client_id
+#   - Attribute mappings: groups (lowercase), may_act (custom claim)
+###############################################################################
+resource "terracurl_request" "web_2" {
+  name   = "web-2-create"
+  url    = local.verify_api_url
+  method = "POST"
+
+  headers_wo = {
+    "Authorization" = local.verify_auth_header
+    "Content-Type"  = "application/json"
+    "Accept"        = "application/json"
+  }
+  headers_wo_version = 1
+
+  request_body = jsonencode({
+    name               = "web-2"
+    description        = var.web2_description
+    templateId         = "998"
+    applicationState   = true
+    approvalRequired   = false
+    signonState        = true
+    visibleOnLaunchpad = true
+    customization      = { themeId = "default" }
+    providers = {
+      saml = {
+        properties             = { companyName = "Hashicorp" }
+        justInTimeProvisioning = "false"
+      }
+      sso = { userOptions = "oidc" }
+      oidc = {
+        applicationUrl          = var.web2_application_url
+        restrictScopes          = "true"
+        scopes                  = [{ name = "Agent.Invoke" }]
+        entitlements            = []
+        restrictEntitlements    = true
+        consentAction           = "always_prompt"
+        requirePkceVerification = "true"
+        grantProperties         = { generateDeviceFlowQRCode = "false" }
+        properties = {
+          grantTypes = {
+            authorizationCode = "true"
+            implicit          = "false"
+            deviceFlow        = "false"
+            ropc              = "false"
+            jwtBearer         = "false"
+            policyAuth        = "false"
+            clientCredentials = "false"
+            tokenExchange     = "false"
+            preAuthorizedCode = "false"
+            ciba              = "false"
+          }
+          redirectUris               = var.web2_redirect_uris
+          idTokenSigningAlg          = "RS256"
+          accessTokenExpiry          = 3600
+          refreshTokenExpiry         = 86400
+          doNotGenerateClientSecret  = "false"
+          generateRefreshToken       = "false"
+          sendAllKnownUserAttributes = "false"
+          consentType                = "dpcm"
+          renewRefreshToken          = "true"
+          idTokenEncryptAlg          = "none"
+          idTokenEncryptEnc          = "none"
+          additionalConfig = {
+            requestObjectMaxExpFromNbf             = 1800
+            authorizeRspSigningAlg                 = "RS256"
+            allowedClientAssertionVerificationKeys = []
+            requireConsentAttributeMapClaimNames   = []
+            clientAuthMethod                       = "default"
+            validateDPoPProofJti                   = false
+            subjectTokenTypes                      = ["urn:ietf:params:oauth:token-type:access_token"]
+            certificateBoundAccessTokens           = false
+            logoutRedirectURIs                     = ["http://localhost:8080"]
+            requestObjectSigningAlg                = "RS256"
+            requestedTokenTypes                    = ["urn:ietf:params:oauth:token-type:access_token"]
+            actorTokenRequired                     = false
+            responseModes                          = ["query", "fragment", "form_post", "query.jwt", "fragment.jwt", "form_post.jwt"]
+            requestObjectParametersOnly            = false
+            responseTypes                          = ["none", "code"]
+            logoutOption                           = "none"
+            exchangeForSSOSessionOption            = "default"
+            refreshAttributeMapClaimNames          = []
+            refreshIntrospectMapClaimNames         = ["groups"]
+            suppressDefaultClaims                  = false
+            useUserDefaultEntitlements             = false
+            dpopBoundAccessTokens                  = false
+            oidcv3                                 = true
+            requestObjectRequireExp                = true
+            authorizeRspEncryptionEnc              = "none"
+            dpopProofSigningAlg                    = "RS256"
+            authorizeRspEncryptionAlg              = "none"
+            requirePushAuthorize                   = false
+            actorTokenTypes                        = ["urn:ietf:params:oauth:token-type:access_token"]
+          }
+        }
+        token = {
+          accessTokenType = "jwt"
+          audiences       = var.web2_token_audiences
+          attributeMappings = [
+            {
+              targetName = "groups"
+              sourceId   = "4"
+              function   = { name = "lowercase" }
+            },
+            {
+              targetName = "may_act"
+              function = {
+                custom = jsonencode({
+                  org           = var.identity_claims.org
+                  bu            = var.identity_claims.bu
+                  department    = var.identity_claims.department
+                  service_group = var.identity_claims.service_group
+                })
+              }
+            }
+          ]
+        }
+      }
+    }
+  })
+
+  response_codes = [201, 200]
+}
+
+###############################################################################
+# token-exchange-2
+# Clone of "token-exchange" (ID 8116006649654180674):
+#   - Grant types: JWT Bearer + Token Exchange (RFC 8693 OBO)
+#   - JWT access token, audience: user-mcp
+#   - actor claim mapping from Vault-signed JWT
+#   - jwtBearerProperties identity source preserved
+###############################################################################
+resource "terracurl_request" "token_exchange_2" {
+  name   = "token-exchange-2-create"
+  url    = local.verify_api_url
+  method = "POST"
+
+  headers_wo = {
+    "Authorization" = local.verify_auth_header
+    "Content-Type"  = "application/json"
+    "Accept"        = "application/json"
+  }
+  headers_wo_version = 1
+
+  request_body = jsonencode({
+    name               = "token-exchange-2"
+    description        = var.token_exchange2_description
+    templateId         = "998"
+    applicationState   = true
+    approvalRequired   = false
+    signonState        = true
+    visibleOnLaunchpad = true
+    customization      = { themeId = "default" }
+    providers = {
+      saml = {
+        properties             = { companyName = "Hashicorp" }
+        justInTimeProvisioning = "false"
+      }
+      sso = { userOptions = "oidc" }
+      oidc = {
+        scopes                  = []
+        entitlements            = []
+        restrictEntitlements    = true
+        consentAction           = "always_prompt"
+        requirePkceVerification = "true"
+        grantProperties         = { generateDeviceFlowQRCode = "false" }
+        jwtBearerProperties = {
+          userIdentifier = "uid"
+          identitySource = var.token_exchange2_jwt_identity_source
+        }
+        properties = {
+          grantTypes = {
+            authorizationCode = "false"
+            implicit          = "false"
+            deviceFlow        = "false"
+            ropc              = "false"
+            jwtBearer         = "true"
+            policyAuth        = "false"
+            clientCredentials = "false"
+            tokenExchange     = "true"
+            preAuthorizedCode = "false"
+            ciba              = "false"
+          }
+          redirectUris               = []
+          idTokenSigningAlg          = "RS256"
+          accessTokenExpiry          = 3600
+          refreshTokenExpiry         = 86400
+          doNotGenerateClientSecret  = "false"
+          generateRefreshToken       = "false"
+          sendAllKnownUserAttributes = "false"
+          consentType                = "dpcm"
+          renewRefreshToken          = "true"
+          idTokenEncryptAlg          = "none"
+          idTokenEncryptEnc          = "none"
+          additionalConfig = {
+            requestObjectMaxExpFromNbf             = 1800
+            authorizeRspSigningAlg                 = "RS256"
+            allowedClientAssertionVerificationKeys = []
+            requireConsentAttributeMapClaimNames   = []
+            clientAuthMethod                       = "default"
+            validateDPoPProofJti                   = false
+            subjectTokenTypes                      = ["urn:ietf:params:oauth:token-type:access_token"]
+            certificateBoundAccessTokens           = false
+            requestObjectSigningAlg                = "RS256"
+            requestedTokenTypes                    = ["urn:ietf:params:oauth:token-type:access_token"]
+            actorTokenRequired                     = false
+            responseModes                          = []
+            requestObjectParametersOnly            = false
+            responseTypes                          = []
+            logoutOption                           = "none"
+            exchangeForSSOSessionOption            = "allow"
+            refreshAttributeMapClaimNames          = []
+            refreshIntrospectMapClaimNames         = []
+            suppressDefaultClaims                  = false
+            useUserDefaultEntitlements             = false
+            dpopBoundAccessTokens                  = false
+            oidcv3                                 = true
+            requestObjectRequireExp                = true
+            authorizeRspEncryptionEnc              = "none"
+            dpopProofSigningAlg                    = "RS256"
+            authorizeRspEncryptionAlg              = "none"
+            requirePushAuthorize                   = false
+            actorTokenTypes = [
+              "urn:demo:token-type:vault-identity-jwt",
+              "urn:ietf:params:oauth:token-type:access_token"
+            ]
+          }
+        }
+        token = {
+          accessTokenType = "jwt"
+          audiences       = ["user-mcp"]
+          attributeMappings = [
+            {
+              targetName = "actor"
+              function = {
+                custom = "{\n    \"agent_id\": requestContext.actor_token.agent_id,\n    \"entity_id\": requestContext.actor_token.entity_id\n}"
+              }
+            }
+          ]
+        }
+      }
+    }
+  })
+
+  response_codes = [201, 200]
+}
+
+###############################################################################
+# Outputs — expose the new application IDs returned by the API
+###############################################################################
+output "web_2_response" {
+  description = "Full API response for web-2 (contains auto-generated clientId)"
+  value       = jsondecode(terracurl_request.web_2.response)
+  sensitive   = true
+}
+
+output "token_exchange_2_response" {
+  description = "Full API response for token-exchange-2 (contains auto-generated clientId)"
+  value       = jsondecode(terracurl_request.token_exchange_2.response)
+  sensitive   = true
+}

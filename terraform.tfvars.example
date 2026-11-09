@@ -1,6 +1,6 @@
 # Primary cluster configuration
 vault_version = "2.0.3-ent"
-cluster_version = "1.33"
+cluster_version = "1.37"
 vault_namespace = "vault"
 consul_namespace = "consul"
 vault_license = "<VAULT_ENT_LICENSE>"

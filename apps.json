@@ -1,0 +1,138 @@
+{
+  "_embedded": {
+    "applications": [
+      {
+        "_links": {
+          "self": {
+            "href": "/appaccess/v1.0/applications/5600303219898136202"
+          }
+        },
+        "name": "web-guy",
+        "templateId": "998",
+        "applicationRefId": "",
+        "providers": {},
+        "applicationState": true,
+        "approvalRequired": false,
+        "description": "the aidemo cluster version of the webapp",
+        "signonState": true,
+        "provisioningMode": "",
+        "visibleOnLaunchpad": true,
+        "provisioning": {
+          "authentication": {},
+          "attributeMappings": [],
+          "reverseAttributeMappings": [],
+          "policies": {
+            "provPolicy": "disabled",
+            "deProvPolicy": "disabled",
+            "deProvAction": "delete",
+            "passwordSync": "disabled",
+            "adoptionPolicy": {
+              "matchingAttributes": [],
+              "remediationPolicy": {}
+            }
+          },
+          "extension": {},
+          "provisioningState": "disabled"
+        },
+        "customization": {
+          "themeId": "default"
+        },
+        "adaptiveAuthentication": {},
+        "icon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+        "defaultIcon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+        "customIcon": "",
+        "type": "OpenID Connect"
+      },
+      {
+        "_links": {
+          "self": {
+            "href": "/appaccess/v1.0/applications/8111473934451765476"
+          }
+        },
+        "name": "web",
+        "templateId": "998",
+        "applicationRefId": "",
+        "providers": {},
+        "applicationState": true,
+        "approvalRequired": false,
+        "description": "The template to access Connect type of application.",
+        "signonState": true,
+        "provisioningMode": "",
+        "visibleOnLaunchpad": true,
+        "provisioning": {
+          "authentication": {},
+          "attributeMappings": [],
+          "reverseAttributeMappings": [],
+          "policies": {
+            "provPolicy": "disabled",
+            "deProvPolicy": "disabled",
+            "deProvAction": "delete",
+            "passwordSync": "disabled",
+            "adoptionPolicy": {
+              "matchingAttributes": [],
+              "remediationPolicy": {}
+            }
+          },
+          "extension": {},
+          "provisioningState": "disabled"
+        },
+        "customization": {
+          "themeId": "default"
+        },
+        "adaptiveAuthentication": {},
+        "icon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+        "defaultIcon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+        "customIcon": "",
+        "type": "OpenID Connect"
+      },
+      {
+        "_links": {
+          "self": {
+            "href": "/appaccess/v1.0/applications/8116006649654180674"
+          }
+        },
+        "name": "token-exchange",
+        "templateId": "998",
+        "applicationRefId": "",
+        "providers": {},
+        "applicationState": true,
+        "approvalRequired": false,
+        "description": "The token-exchange app is the IBM Verify client used by the identity broker (token-exchange/ service) to run the RFC 8693 on-behalf-of (OBO) exchange. The broker presents the caller's access token as the subject_token and a Vault-signed identity JWT as the actor_token, and receives back an IBM Verify access token minted on behalf of the caller for the downstream user-mcp audience.",
+        "signonState": true,
+        "provisioningMode": "",
+        "visibleOnLaunchpad": true,
+        "provisioning": {
+          "authentication": {},
+          "attributeMappings": [],
+          "reverseAttributeMappings": [],
+          "policies": {
+            "provPolicy": "disabled",
+            "deProvPolicy": "disabled",
+            "deProvAction": "delete",
+            "passwordSync": "disabled",
+            "adoptionPolicy": {
+              "matchingAttributes": [],
+              "remediationPolicy": {}
+            }
+          },
+          "extension": {},
+          "provisioningState": "disabled"
+        },
+        "customization": {
+          "themeId": "default"
+        },
+        "adaptiveAuthentication": {},
+        "icon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+        "defaultIcon": "/appaccess/v1.0/icons/openid_connect_logo160.png",
+        "customIcon": "",
+        "type": "OpenID Connect"
+      }
+    ]
+  },
+  "_links": {
+    "self": {
+      "href": "/appaccess/v1.0/applications"
+    }
+  },
+  "totalCount": 3
+}

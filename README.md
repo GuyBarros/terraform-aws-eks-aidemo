@@ -108,7 +108,7 @@ Copy and edit the tfvars file:
 
 ```hcl
 # terraform.tfvars
-cluster_version    = "1.33"
+cluster_version    = "1.37"
 vault_namespace    = "vault"
 vault_license      = "<your-vault-enterprise-license>"
 public_key         = "<your-ssh-public-key>"
@@ -120,7 +120,7 @@ Root-level variables for the primary cluster:
 |---|---|---|
 | `primary_region` | `us-west-2` | AWS region for the primary cluster |
 | `primary_cluster_name` | `primary` | EKS cluster name |
-| `cluster_version` | `1.28` | Kubernetes version |
+| `cluster_version` | `1.37` | Kubernetes version |
 | `vault_namespace` | `vault` | Kubernetes namespace for Vault |
 | `vault_license` | — | Vault Enterprise license (sensitive) |
 | `vault_domain` | `vault.local` | Domain used in TLS SAN |
